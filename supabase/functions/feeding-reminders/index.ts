@@ -1,5 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const petFeederUrl = "https://rocynchen.github.io/petfeeder/";
+
 Deno.serve(async req => {
   if (req.method !== "POST") return new Response(null, { status: 405 });
   const key = req.headers.get("x-reminder-key");
@@ -74,8 +76,25 @@ Deno.serve(async req => {
       body: JSON.stringify({
         to: reminder.group_id,
         messages: [{
-          type: "text",
-          text: reminder.text,
+          type: "flex",
+          altText: reminder.text,
+          contents: {
+            type: "bubble",
+            body: {
+              type: "box",
+              layout: "vertical",
+              contents: [{ type: "text", text: reminder.text, wrap: true }],
+            },
+            footer: {
+              type: "box",
+              layout: "vertical",
+              contents: [{
+                type: "button",
+                style: "link",
+                action: { type: "uri", label: "開啟 PetFeeder", uri: petFeederUrl },
+              }],
+            },
+          },
         }],
       }),
       signal: AbortSignal.timeout(8000),
